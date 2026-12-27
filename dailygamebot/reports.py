@@ -73,7 +73,7 @@ def standings_lines(rows: list[Standing], names: Names, games: dict[str, Game],
         if row.total != previous_total:
             rank = i
             previous_total = row.total
-        line = f"{rank}. **{names(row.user_id)}** — {row.total}"
+        line = f"{rank}. **{names(row.user_id)}:** {row.total}"
         if show_breakdown and row.by_game:
             parts = [f"{games[g].name} {n}" for g, n in sorted(row.by_game.items(), key=_game_order(games))]
             line += f"  ({' · '.join(parts)})"
@@ -137,11 +137,11 @@ def period_report(period: Period, rows: list[Standing], champs: list[int], names
                   games: dict[str, Game]) -> str:
     title = PERIOD_TITLES[period.kind]
     emoji = PERIOD_EMOJI[period.kind]
-    lines = [f"{emoji} **{title} champion — {period.label}** {emoji}", ""]
+    lines = [f"{emoji} **Our {title} champion is in!** {emoji}", ""]
     if not champs:
         lines.append("Nobody won a game this time.")
     elif len(champs) == 1:
-        lines.append(f"Congratulations {names.join(champs)}, with **{rows[0].total}** wins! 🎉")
+        lines.append(f"Congratulations to {names.join(champs)}, with **{rows[0].total}** wins! 🎉")
     else:
         lines.append(f"It's a tie! {names.join(champs)} share the title with **{rows[0].total}** wins each. 🎉")
     lines += ["", "**Final standings**"]
@@ -162,10 +162,10 @@ def period_report(period: Period, rows: list[Standing], champs: list[int], names
 
 def no_games_report(day: date, note: str | None) -> str:
     reason = " (the bot was offline)" if note == "offline" else ""
-    return f"🗓️ **{long_date(day)}** — no games were drawn{reason}, so there are no results."
+    return f"🗓️ **{long_date(day)}:**  no games were drawn{reason}, so there are no results."
 
 
 def correction_notice(day: date, game: Game, old: list[int], new: list[int], names: Names) -> str:
     was = names.join(old) if old else "nobody"
     now = names.join(new) if new else "nobody"
-    return f"✏️ **Correction — {game.name}, {long_date(day)}**: the winner is now {now} (was {was})."
+    return f"✏️ **Correction: {game.name}, {long_date(day)}**: the winner is now {now} (was {was})."
