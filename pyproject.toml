@@ -1,0 +1,9 @@
+[project]
+name = "dailygamebot"
+version = "1.0.0"
+description = "Daily word game Discord bot"
+requires-python = ">=3.12"
+dependencies = ["discord.py>=2.5,<3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

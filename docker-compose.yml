@@ -1,0 +1,36 @@
+# Production:  docker compose up -d --build
+# Test copy:   docker compose --profile test up -d --build bot-test
+# Roll back:   set BOT_VERSION in .env to an earlier tag, then docker compose up -d
+services:
+  bot:
+    build: .
+    image: dailygamebot:${BOT_VERSION:-latest}
+    container_name: dailygamebot
+    env_file: .env
+    environment:
+      TEST_MODE: "false"
+    volumes:
+      - ./data/prod:/data            # keep on the LXC's own disk, not the mergerfs pool (HST-3)
+    restart: unless-stopped          # starts on boot with Docker and after a crash (HST-1)
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  bot-test:
+    build: .
+    image: dailygamebot:${BOT_VERSION:-latest}
+    container_name: dailygamebot-test
+    env_file: .env.test
+    environment:
+      TEST_MODE: "true"
+    volumes:
+      - ./data/test:/data
+    restart: unless-stopped
+    profiles: ["test"]
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
